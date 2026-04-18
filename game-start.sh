@@ -8,7 +8,6 @@ DUMMY_OUTPUT="HDMI-A-2"
 REAL_OUTPUTS=("DP-5" "DP-4")
 STATE_DIR="$HOME/.local/share/sunshine-helper"
 STATE_FILE="$STATE_DIR/state"
-NIRI_OUTPUTS_KDL="$HOME/.config/niri/dms/outputs.kdl"
 
 CLIENT_W="${SUNSHINE_CLIENT_WIDTH:-1920}"
 CLIENT_H="${SUNSHINE_CLIENT_HEIGHT:-1080}"
@@ -39,16 +38,13 @@ read -r mode_wh mode_mhz <<< "$mode_raw"
 mode_str=$(format_mode "$mode_wh" "$mode_mhz")
 echo "Selected mode: $mode_str" >&2
 
-# Write niri outputs KDL — disable real monitors, enable dummy at selected mode
-mkdir -p "$(dirname "$NIRI_OUTPUTS_KDL")"
-{
-    for out in "${REAL_OUTPUTS[@]}"; do
-        printf 'output "%s" {\n    off\n}\n' "$out"
-    done
-    printf 'output "%s" {\n    mode "%s"\n    scale 1\n    position x=0 y=0\n}\n' \
-        "$DUMMY_OUTPUT" "$mode_str"
-} > "$NIRI_OUTPUTS_KDL"
-
-# niri's config includes dms/outputs.kdl; reloading the main config picks up our changes
-niri msg action load-config-file
+# Use niri output IPC (temporary, not written to config) to avoid corrupting DMS profile files
+# outputs.kdl is a symlink into the active profile file; writing it would corrupt the profile
+niri msg output "$DUMMY_OUTPUT" mode "$mode_str"
+niri msg output "$DUMMY_OUTPUT" on
+niri msg output "$DUMMY_OUTPUT" scale 1
+niri msg output "$DUMMY_OUTPUT" position set 0 0
+for out in "${REAL_OUTPUTS[@]}"; do
+    niri msg output "$out" off
+done
 echo "Switched to $DUMMY_OUTPUT at $mode_str" >&2
