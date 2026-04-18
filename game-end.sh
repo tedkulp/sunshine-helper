@@ -1,15 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-DUMMY_OUTPUT="HDMI-A-2"
-STATE_FILE="$HOME/.local/share/sunshine-helper/state"
-FALLBACK_PROFILE="Two Monitors"
-FALLBACK_REAL_OUTPUTS="DP-5 DP-4"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/.env.default"
+# shellcheck source=/dev/null
+[ -f "$SCRIPT_DIR/.env" ] && source "$SCRIPT_DIR/.env"
+
+STATE_FILE="$STATE_DIR/state"
 
 if [ ! -f "$STATE_FILE" ] || [ ! -s "$STATE_FILE" ]; then
     echo "WARNING: state file missing or empty — using fallback" >&2
     profile="$FALLBACK_PROFILE"
-    real_outputs="$FALLBACK_REAL_OUTPUTS"
+    real_outputs="$REAL_OUTPUTS"
 else
     mapfile -t state_lines < "$STATE_FILE"
     profile="${state_lines[0]}"
