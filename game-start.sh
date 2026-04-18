@@ -17,7 +17,7 @@ CLIENT_FPS="${SUNSHINE_CLIENT_FPS:-60}"
 # Save current DMS profile so game-end.sh can restore it
 mkdir -p "$STATE_DIR"
 active_profile=$(dms ipc call outputs status | grep "^active:" | sed 's/^active: //')
-if [ -z "$active_profile" ]; then
+if [ -z "$active_profile" ] || [ "$active_profile" = "none" ]; then
     active_profile="Two Monitors"
 fi
 echo "$active_profile" > "$STATE_FILE"
