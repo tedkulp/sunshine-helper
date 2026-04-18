@@ -19,7 +19,11 @@ active_profile=$(dms ipc call outputs status | grep "^active:" | sed 's/^active:
 if [ -z "$active_profile" ] || [ "$active_profile" = "none" ]; then
     active_profile="Two Monitors"
 fi
-echo "$active_profile" > "$STATE_FILE"
+active_real=$(niri msg -j outputs | jq -r \
+    --arg dummy "$DUMMY_OUTPUT" \
+    'to_entries[] | select(.value.logical != null and .key != $dummy) | .key' | \
+    tr '\n' ' ' | sed 's/ $//')
+printf '%s\n%s\n' "$active_profile" "$active_real" > "$STATE_FILE"
 
 # Get available modes for the dummy plug
 modes_json=$(niri msg -j outputs | jq --arg out "$DUMMY_OUTPUT" '.[$out].modes')
