@@ -40,6 +40,11 @@ select_mode() {
             '[.[] | select(.width == $w and .height == $h)]')
     fi
 
+    if [ "$(printf '%s' "$candidates" | jq 'length')" -eq 0 ]; then
+        echo "select_mode: no modes available" >&2
+        return 1
+    fi
+
     printf '%s' "$candidates" | jq -r \
         --argjson max_mhz "$client_fps_mhz" \
         '([.[] | select(.refresh_rate <= $max_mhz)] | sort_by(.refresh_rate) | last) //
