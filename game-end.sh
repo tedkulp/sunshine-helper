@@ -26,7 +26,7 @@ for out in $real_outputs; do
 done
 
 # Sync DMS state (best effort — may be a no-op if DMS already thinks this profile is active)
-dms ipc call outputs setProfile "$profile" 2>/dev/null || true
+dms ipc call outputs setProfile "$profile" >/dev/null 2>&1 || true
 
 rm -f "$STATE_FILE"
 echo "Restored DMS profile: $profile" >&2
