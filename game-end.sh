@@ -11,6 +11,10 @@ else
     profile=$(cat "$STATE_FILE")
 fi
 
-dms ipc call outputs setProfile "$profile"
+if ! dms ipc call outputs setProfile "$profile"; then
+    echo "ERROR: failed to restore DMS profile '$profile'" >&2
+    rm -f "$STATE_FILE"
+    exit 1
+fi
 rm -f "$STATE_FILE"
 echo "Restored DMS profile: $profile" >&2
