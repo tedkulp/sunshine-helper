@@ -15,7 +15,7 @@ if [ ! -f "$STATE_FILE" ] || [ ! -s "$STATE_FILE" ]; then
 else
     mapfile -t state_lines < "$STATE_FILE"
     profile="${state_lines[0]}"
-    real_outputs="${state_lines[1]:-$FALLBACK_REAL_OUTPUTS}"
+    real_outputs="${state_lines[1]:-$REAL_OUTPUTS}"
 fi
 
 # Turn off the dummy plug (was enabled by game-start.sh via niri IPC;
